@@ -1,0 +1,47 @@
+@startuml PharmaFlow_WF04
+title WF04 - Thu mua, duyệt PO, nhận hàng và trả NCC
+skinparam backgroundColor #F8FBFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EAF4FF
+  BorderColor #1565C0
+  FontColor #0D47A1
+  StartColor #D7ECFF
+  EndColor #D7ECFF
+}
+skinparam arrow Color #1565C0
+start
+partition "Dược sĩ / PharmaFlow" {
+  :WF04.01 Chọn cảnh báo tồn hoặc yêu cầu bổ sung;
+}
+partition "Google Gemini AI (tuỳ chọn)" {
+  :WF04.02 Trả dự báo và số lượng gợi ý
+  từ dữ liệu bán hàng tổng hợp;
+}
+partition "Dược sĩ" {
+  :WF04.03 Tạo PO Draft, điều chỉnh số lượng;
+}
+partition "Admin" {
+  :WF04.04 Kiểm tra và phê duyệt PO;
+}
+partition "PharmaFlow + SendGrid" {
+  if (Được phê duyệt?) then (Có)
+    :WF04.05 Gửi PO cho NCC và đặt trạng thái Ordered;
+  else (Không)
+    :Ghi nhận từ chối, trả PO về Draft;
+    stop
+  endif
+}
+partition "NCC / Admin" {
+  :WF04.06 Cập nhật Ordered, Delivering hoặc Received;
+}
+partition "Dược sĩ" {
+  :WF04.07 Đối chiếu hàng và chuyển sang WF03 nhập lô;
+}
+partition "Admin / Dược sĩ" {
+  if (Hàng cận date/hỏng/lỗi?) then (Có)
+    :WF04.08 Lập phiếu trả NCC và điều chỉnh tồn;
+  endif
+}
+stop
+@enduml

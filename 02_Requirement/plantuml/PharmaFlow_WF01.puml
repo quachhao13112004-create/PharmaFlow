@@ -1,0 +1,43 @@
+@startuml PharmaFlow_WF01
+title WF01 - Khởi tạo nhà thuốc, RBAC và dữ liệu gốc
+skinparam backgroundColor #F8FBFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EAF4FF
+  BorderColor #1565C0
+  FontColor #0D47A1
+  StartColor #D7ECFF
+  EndColor #D7ECFF
+}
+skinparam arrow Color #1565C0
+start
+partition "Chủ nhà thuốc" {
+  :WF01.01 Chọn đăng ký và nhập thông tin cơ sở/Admin;
+}
+partition "PharmaFlow + Firebase Auth" {
+  :WF01.02 Kiểm tra định dạng, điều khoản,
+  email và mã số thuế;
+  if (Dữ liệu hợp lệ và duy nhất?) then (Có)
+    :WF01.03 Tạo tenant/Admin và gửi OTP;
+  else (Không)
+    :Thông báo lỗi và giữ đăng ký ở trạng thái chưa hoàn tất;
+    stop
+  endif
+}
+partition "Chủ nhà thuốc" {
+  :WF01.04 Xác thực email và đăng nhập;
+  :WF01.05 Tạo tài khoản Dược sĩ/Nhân viên và gán RBAC;
+}
+partition "Admin / Dược sĩ" {
+  :WF01.06 Khai báo thuốc Rx/OTC,
+  hoạt chất, SKU và đơn vị quy đổi;
+}
+partition "Admin" {
+  :WF01.07 Cấu hình ngưỡng tồn,
+  cảnh báo cận hạn và hồ sơ NCC;
+}
+partition "PharmaFlow" {
+  :WF01.08 Ghi audit và bật trạng thái sẵn sàng;
+}
+stop
+@enduml

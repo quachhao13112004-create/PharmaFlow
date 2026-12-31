@@ -1,0 +1,37 @@
+@startuml PharmaFlow_WF03
+title WF03 - Nhập kho, FEFO và cảnh báo tồn/hạn
+skinparam backgroundColor #F8FBFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EAF4FF
+  BorderColor #1565C0
+  FontColor #0D47A1
+  StartColor #D7ECFF
+  EndColor #D7ECFF
+}
+skinparam arrow Color #1565C0
+start
+partition "Dược sĩ / Admin" {
+  :WF03.01 Chọn PO hoặc phiếu nhập;
+  :WF03.02 Quét SKU và nhập lô, số lượng,
+  giá vốn, ngày nhập, HSD;
+}
+partition "PharmaFlow" {
+  :WF03.03 Kiểm tra bắt buộc lô/HSD,
+  HSD tương lai và chính sách tối thiểu;
+  if (Dữ liệu nhập hợp lệ?) then (Có)
+    :WF03.04 Quy đổi về đơn vị cơ sở và tạo batch;
+    :WF03.05 Sắp xếp FEFO và cập nhật tồn;
+    :WF03.06 Đưa chứng từ vào hàng đợi DAV;
+  else (Không)
+    :Từ chối phiếu nhập và yêu cầu sửa;
+    stop
+  endif
+  :WF03.07 Đánh giá tồn dưới ngưỡng và cận hạn;
+}
+partition "PharmaFlow + SendGrid" {
+  :WF03.08 Hiển thị badge và gửi cảnh báo
+  cho Admin/Dược sĩ/Nhân viên;
+}
+stop
+@enduml

@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pharma Flow — Báo Cáo Kiểm Thử Unit Test & Integration Test</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-alt: #162032;
+      --bg-hover: #26354d;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.14);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.14);
+      --cyan: #06b6d4;
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --radius: 12px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f2942 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 40px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill.status-pass {
+      background: var(--success-bg);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--bg-card-alt);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+    }
+
+    .nav-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 14px 20px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: rgba(56, 189, 248, 0.06);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1440px;
+      margin: 32px auto 0;
+      padding: 0 40px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--primary);
+    }
+
+    .kpi-card.success::before { background: var(--success); }
+    .kpi-card.purple::before { background: var(--purple); }
+    .kpi-card.cyan::before { background: var(--cyan); }
+    .kpi-card.warning::before { background: var(--warning); }
+
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Dashboard 2-Column Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Bar Chart Rows */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bar-item-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .bar-fill.unit { background: linear-gradient(90deg, #a855f7, #c084fc); }
+    .bar-fill.integration { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-fill.success { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-pass { background: var(--success-bg); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+    .badge-fail { background: var(--danger-bg); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-warn { background: var(--warning-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-unit { background: var(--purple-bg); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
+    .badge-int { background: var(--cyan-bg); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-hybrid { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); }
+
+    /* Summary Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    code {
+      font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+      font-size: 12px;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 3px 7px;
+      border-radius: 5px;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      background: var(--bg-card);
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .search-input, .select-input {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-input:focus, .select-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Suite Accordion Cards */
+    .suite-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .suite-header {
+      padding: 18px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .suite-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .suite-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .suite-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .suite-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .suite-body {
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+      background: var(--bg-card-alt);
+      display: none;
+    }
+
+    .suite-card.open .suite-body {
+      display: block;
+    }
+
+    .suite-desc {
+      margin-bottom: 16px;
+      font-size: 13.5px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Terminal Output */
+    .terminal {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 16px;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 12.5px;
+      color: #a7f3d0;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      margin-top: 14px;
+    }
+
+    .terminal .warn-line { color: #fde68a; }
+    .terminal .err-line { color: #fca5a5; }
+    .terminal .cmd-line { color: #38bdf8; font-weight: 600; }
+
+    /* Callout Alert */
+    .callout {
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      border-left: 4px solid var(--primary);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    .callout.warning {
+      border-left-color: var(--warning);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .callout.success {
+      border-left-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .callout h4 {
+      font-size: 15px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .callout p {
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+
+    /* Donut / Distribution Box */
+    .split-stat {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .stat-box .num {
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .stat-box .lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">PF</div>
+        <div class="brand-text">
+          <h1>Pharma Flow — Báo Cáo Kiểm Thử Hệ Thống (Unit & Integration Tests)</h1>
+          <p>Dự án: 05_Development/Pharma_Flow-main &bull; Báo cáo lưu tại: 06_Reports/pharma-flow-test-report.html</p>
+        </div>
+      </div>
+      <div class="meta-pills">
+        <span class="pill status-pass">● 100% PASS (272 / 272 Checks)</span>
+        <span class="pill">JDK 17.0.9</span>
+        <span class="pill">Node.js v24.18.0</span>
+        <span class="pill">MySQL 8.x (pharmaflow2)</span>
+        <span class="pill">Ngày chạy: 09/11/2026</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 1. Executive Dashboard</button>
+      <button class="tab-btn" onclick="switchTab('details', this)">🔍 2. Chi Tiết Từng Test Suite & Assertions (272 Checks)</button>
+      <button class="tab-btn" onclick="switchTab('migration', this)">🛠️ 3. Phân Tích DB Migration & Lịch Sử Chạy Kiểm Thử</button>
+      <button class="tab-btn" onclick="switchTab('logs', this)">💻 4. Raw Console Logs & Lệnh Thực Thi</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card success">
+          <div class="kpi-label">Tỷ Lệ Thành Công (Pass Rate)</div>
+          <div class="kpi-value" style="color: #4ade80;">100.0%</div>
+          <div class="kpi-sub">272 / 272 chốt kiểm tra (0 lỗi)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng Số Bộ Test (Test Suites)</div>
+          <div class="kpi-value" style="color: #38bdf8;">6 Suites</div>
+          <div class="kpi-sub">7 lượt thực thi (3 Java, 2 Node.js, 1 PS1)</div>
+        </div>
+        <div class="kpi-card purple">
+          <div class="kpi-label">Unit Test Checks</div>
+          <div class="kpi-value" style="color: #c084fc;">63</div>
+          <div class="kpi-sub">23.2% tổng số kiểm tra (Logic, HMAC, Parser, DOM VM)</div>
+        </div>
+        <div class="kpi-card cyan">
+          <div class="kpi-label">Integration Test Checks</div>
+          <div class="kpi-value" style="color: #22d3ee;">209</div>
+          <div class="kpi-sub">76.8% tổng số kiểm tra (MySQL Temp Tables, Servlet, Proxy, DPAPI)</div>
+        </div>
+        <div class="kpi-card warning">
+          <div class="kpi-label">Tổng Thời Gian Chạy</div>
+          <div class="kpi-value" style="color: #fbbf24;">3,143 ms</div>
+          <div class="kpi-sub">~3.14 giây cho toàn bộ 7 lượt thực thi</div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <h4>✅ Trạng thái an toàn dữ liệu (Zero Side-Effects Verification)</h4>
+        <p>
+          Toàn bộ các bài kiểm thử tích hợp cơ sở dữ liệu (<code>CatalogFilterTest</code>, <code>VnpayPaymentTest --database</code>, <code>SePayPaymentTest</code>)
+          đều nhân bản cấu trúc bảng sang <strong>bảng tạm cục bộ theo kết nối (Connection-local <code>TEMPORARY TABLE</code>)</strong>, và toàn bộ cổng thanh toán sử dụng sự kiện giả lập có chữ ký HMAC hợp lệ.
+          Không có bất kỳ bản ghi thực tế nào trong <code>pharmaflow2</code> bị thay đổi hoặc giao dịch ngân hàng thật nào được khởi tạo.
+        </p>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="dashboard-grid">
+        <!-- Left: Distribution by Module -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 Phân Bổ Kiểm Thử Theo Phân Hệ Nghiệp Vụ & Kỹ Thuật</div>
+            <span class="badge badge-pass">272 Checks Passed</span>
+          </div>
+          <div class="bar-list">
+            <div class="bar-item">
+              <div class="bar-item-header">
+                <span>1. SePay VietQR & Webhook Payment (<code>SePayPaymentTest.java</code>)</span>
+                <span>114 checks (34 Unit / 80 Integration) &bull; 747 ms</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill unit" style="width: 12.5%;" title="34 Unit Checks"></div>
+                <div class="bar-fill integration" style="width: 29.4%;" title="80 Integration Checks"></div>
+              </div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-item-header">
+                <span>2. VNPAY Gateway, IPN & Browser Return (<code>VnpayPaymentTest.java</code>)</span>
+                <span>64 checks (15 Unit / 49 Integration) &bull; 777 ms</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill unit" style="width: 5.5%;" title="15 Unit Checks"></div>
+                <div class="bar-fill integration" style="width: 18.0%;" title="49 Integration Checks"></div>
+              </div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-item-header">
+                <span>3. Storefront & Admin Catalog Filtering (<code>CatalogFilterTest.java</code>)</span>
+                <span>56 checks (56 DB Integration) &bull; 631 ms</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill integration" style="width: 20.6%;" title="56 Integration Checks"></div>
+              </div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-item-header">
+                <span>4. Browser Payment Status Polling (<code>payment-status.test.js</code>)</span>
+                <span>14 scenarios (14 Unit VM Sandbox) &bull; 57 ms</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill unit" style="width: 5.2%;" title="14 Unit Checks"></div>
+              </div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-item-header">
+                <span>5. SePay Webhook Reverse Proxy Gateway (<code>webhook-gateway.test.cjs</code>)</span>
+                <span>12 subtests (12 HTTP Integration) &bull; 449 ms</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill integration" style="width: 4.4%;" title="12 Integration Checks"></div>
+              </div>
+            </div>
+
+            <div class="bar-item">
+              <div class="bar-item-header">
+                <span>6. Windows DPAPI Local Payment Profile (<code>local-profile.test.ps1</code>)</span>
+                <span>12 checks (12 OS Security Integration) &bull; 238 ms</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill integration" style="width: 4.4%;" title="12 Integration Checks"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Unit vs Integration Breakdown -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧩 Tỷ Trọng Unit Test vs Integration Test</div>
+          </div>
+          <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">
+            Kiến trúc kiểm thử của <strong>Pharma Flow</strong> kết hợp kiểm thử đơn vị độc lập (không phụ thuộc DB/mạng) và kiểm thử tích hợp sâu với MySQL 8, Jakarta Servlet, HTTP Proxy và Windows DPAPI:
+          </p>
+          <div class="split-stat">
+            <div class="stat-box">
+              <span class="badge badge-unit" style="margin-bottom: 8px;">UNIT TESTS</span>
+              <div class="num" style="color: #c084fc;">63 Checks</div>
+              <div class="lbl">3 Bộ Test &bull; 23.2% Tổng Số</div>
+              <ul style="margin-top: 10px; padding-left: 16px; font-size: 12.5px; color: #cbd5e1;">
+                <li>VNPAY URL, HMAC-SHA512 & TxnRef (15)</li>
+                <li>SePay Memo, VietQR, JSON Parser & Servlet Guard (34)</li>
+                <li>Frontend JS Polling State Machine (14)</li>
+              </ul>
+            </div>
+            <div class="stat-box">
+              <span class="badge badge-int" style="margin-bottom: 8px;">INTEGRATION TESTS</span>
+              <div class="num" style="color: #22d3ee;">209 Checks</div>
+              <div class="lbl">5 Bộ Test &bull; 76.8% Tổng Số</div>
+              <ul style="margin-top: 10px; padding-left: 16px; font-size: 12.5px; color: #cbd5e1;">
+                <li>Catalog DAO & Storefront Gating (56)</li>
+                <li>VNPAY IPN, Stock Release & Rollback (49)</li>
+                <li>SePay Webhook, Bin Reservation & VA (80)</li>
+                <li>HTTP Webhook Reverse Proxy (12)</li>
+                <li>DPAPI SecureString Storage (12)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px;">
+            <div class="bar-item-header" style="margin-bottom: 6px;">
+              <span style="color: #c084fc;">■ Unit Tests (23.2%)</span>
+              <span style="color: #22d3ee;">■ Integration Tests (76.8%)</span>
+            </div>
+            <div class="bar-track" style="height: 14px;">
+              <div class="bar-fill unit" style="width: 23.2%;"></div>
+              <div class="bar-fill integration" style="width: 76.8%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Table -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📋 Bảng Tổng Hợp Kết Quả Thực Thi Tất Cả Các Bộ Kiểm Thử</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Test Suite / File</th>
+                <th>Phân Loại</th>
+                <th>Công Nghệ / Runtime</th>
+                <th>Unit Checks</th>
+                <th>Integration Checks</th>
+                <th>Tổng Checks</th>
+                <th>Thời Gian</th>
+                <th>Kết Quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><code>test/catalog/CatalogFilterTest.java</code></td>
+                <td><span class="badge badge-int">Integration Test</span></td>
+                <td>Java 17 + JDBC MySQL Temp Tables</td>
+                <td>0</td>
+                <td>56</td>
+                <td><strong>56</strong></td>
+                <td>631 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>2a</td>
+                <td><code>test/payment/VnpayPaymentTest.java</code> <em>(No args)</em></td>
+                <td><span class="badge badge-unit">Unit Test</span></td>
+                <td>Java 17 Standalone (No DB)</td>
+                <td>15</td>
+                <td>0</td>
+                <td><strong>15</strong></td>
+                <td>244 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>2b</td>
+                <td><code>test/payment/VnpayPaymentTest.java --database</code></td>
+                <td><span class="badge badge-hybrid">Unit + DB Integration</span></td>
+                <td>Java 17 + Jakarta Servlet + MySQL</td>
+                <td>15</td>
+                <td>49</td>
+                <td><strong>64</strong></td>
+                <td>777 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><code>test/payment/SePayPaymentTest.java</code></td>
+                <td><span class="badge badge-hybrid">Unit + DB Integration</span></td>
+                <td>Java 17 + Jakarta Servlet + MySQL</td>
+                <td>34</td>
+                <td>80</td>
+                <td><strong>114</strong></td>
+                <td>747 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><code>test/payment/payment-status.test.js</code></td>
+                <td><span class="badge badge-unit">Unit Test</span></td>
+                <td>Node.js v24.18 (<code>node:vm</code> + <code>assert</code>)</td>
+                <td>14</td>
+                <td>0</td>
+                <td><strong>14</strong></td>
+                <td>57 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><code>test/payment/webhook-gateway.test.cjs</code></td>
+                <td><span class="badge badge-int">Integration Test</span></td>
+                <td>Node.js v24.18 (<code>node:test</code> + <code>node:http</code>)</td>
+                <td>0</td>
+                <td>12</td>
+                <td><strong>12</strong></td>
+                <td>449 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><code>test/payment/local-profile.test.ps1</code></td>
+                <td><span class="badge badge-int">Integration Test</span></td>
+                <td>PowerShell + Windows DPAPI Clixml</td>
+                <td>0</td>
+                <td>12</td>
+                <td><strong>12</strong></td>
+                <td>238 ms</td>
+                <td><span class="badge badge-pass">PASS</span></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr style="background: rgba(56, 189, 248, 0.06); font-weight: 700;">
+                <td colspan="4">TỔNG CỘNG (Đã khử trùng lặp 15 Unit Checks của VnpayPaymentTest)</td>
+                <td>63</td>
+                <td>209</td>
+                <td>272 Checks</td>
+                <td>3,143 ms</td>
+                <td><span class="badge badge-pass">100% PASS</span></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: DETAILED TEST SUITES -->
+    <section id="tab-details" class="tab-panel">
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" class="search-input" placeholder="🔎 Tìm kiếm theo tên test case, mã quy tắc (FEFO, Rx, HMAC, VNPAY, SePay, SQLi, Bin...)" oninput="filterDetails()" />
+        <select id="levelFilter" class="select-input" onchange="filterDetails()">
+          <option value="ALL">Tất cả cấp độ (Unit + Integration)</option>
+          <option value="UNIT">Chỉ Unit Test</option>
+          <option value="INTEGRATION">Chỉ Integration Test</option>
+        </select>
+        <select id="suiteFilter" class="select-input" onchange="filterDetails()">
+          <option value="ALL">Tất cả 6 Test Suites</option>
+          <option value="catalog">1. CatalogFilterTest (56)</option>
+          <option value="vnpay">2. VnpayPaymentTest (64)</option>
+          <option value="sepay">3. SePayPaymentTest (114)</option>
+          <option value="polling">4. payment-status.test.js (14)</option>
+          <option value="gateway">5. webhook-gateway.test.cjs (12)</option>
+          <option value="dpapi">6. local-profile.test.ps1 (12)</option>
+        </select>
+        <button class="tab-btn" style="padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px;" onclick="toggleAllSuites(true)">Mở tất cả</button>
+        <button class="tab-btn" style="padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px;" onclick="toggleAllSuites(false)">Thu gọn tất cả</button>
+      </div>
+
+      <!-- SUITE 1: CatalogFilterTest -->
+      <div class="suite-card open" data-suite="catalog">
+        <div class="suite-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="suite-title-group">
+            <span class="badge badge-pass">PASS 56/56</span>
+            <span class="badge badge-int">INTEGRATION TEST</span>
+            <span class="suite-name">1. CatalogFilterTest.java — Bộ lọc Danh mục Thuốc, Cổng Bán Online (OTC/Rx/Hạn chế) & Chống SQLi</span>
+          </div>
+          <div class="suite-meta">
+            <span>⏱ 631 ms</span>
+            <span>📁 <code>test/catalog/CatalogFilterTest.java</code></span>
+          </div>
+        </div>
+        <div class="suite-body">
+          <div class="suite-desc">
+            <span>Kiểm thử tích hợp <code>dao.ProductDAO</code> trên MySQL sử dụng bảng tạm (<code>products</code>, <code>categories</code>, <code>inventory_batches</code>, <code>product_catalog_details</code>) với 13 sản phẩm mẫu và 3 danh mục.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Mã Check</th>
+                  <th style="width: 130px;">Loại Test</th>
+                  <th style="width: 220px;">Nhóm Kịch Bản</th>
+                  <th>Mô Tả Chi Tiết Kịch Bản & Assertion</th>
+                  <th style="width: 100px;">Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="INTEGRATION"><td>CAT-01..02</td><td><span class="badge badge-int">Integration</span></td><td>Default Storefront Listing</td><td>Truy vấn mặc định <code>expect(dao, "", null, null, null, false, 9)</code>: <code>countCatalog</code> = 9 và <code>findCatalog().size()</code> = 9 (ẩn thuốc ngừng hoạt động, danh mục ẩn, thuốc thiếu metadata và thuốc <code>catalog_visible=0</code>).</td><td><span class="badge badge-pass">PASS (2)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-03..08</td><td><span class="badge badge-int">Integration</span></td><td>Keyword Search (Name/Ingredient/Maker)</td><td>Tìm theo tên thuốc (<code>"Alpha"</code> &rarr; 1), hoạt chất (<code>"Ingredient 2"</code> &rarr; 1), nhà sản xuất (<code>"Maker 4"</code> &rarr; 1): đồng nhất giữa hàm đếm và danh sách trả về.</td><td><span class="badge badge-pass">PASS (6)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-09..14</td><td><span class="badge badge-int">Integration</span></td><td>Category Filter & Inactive Category</td><td>Lọc theo <code>category_id=1</code> (8 SP), <code>category_id=2</code> (1 SP), và <code>category_id=3</code> đang <code>NGUNG_HOAT_DONG</code> (0 SP — ẩn hoàn toàn danh mục ngừng hoạt động).</td><td><span class="badge badge-pass">PASS (6)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-15..20</td><td><span class="badge badge-int">Integration</span></td><td>Product Type (OTC / KE_DON / HAN_CHE)</td><td>Lọc theo phân loại pháp lý: <code>KE_DON</code> (1 SP tham khảo), <code>HAN_CHE</code> (1 SP tham khảo), <code>KHONG_KE_DON</code> (7 SP).</td><td><span class="badge badge-pass">PASS (6)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-21..28</td><td><span class="badge badge-int">Integration</span></td><td>Topic & Multi-Faceted Filter</td><td>Lọc theo chủ đề <code>"health"</code> (4 SP), <code>"mother-baby"</code> (2 SP), kết hợp <code>"Beta" + Cat 1 + KHONG_KE_DON + health</code> (1 SP), và <code>Cat 1 + KE_DON + mother-baby</code> (0 SP).</td><td><span class="badge badge-pass">PASS (8)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-29..36</td><td><span class="badge badge-int">Integration</span></td><td>Verified Promotion Rules</td><td>Chỉ hiển thị khuyến mãi đang hiệu lực, có nguồn chứng thực (<code>promotion_source_url IS NOT NULL</code>) và thuộc thuốc OTC: toàn danh mục (1 SP), lọc theo <code>KE_DON + promo</code> (0 SP — chặn khuyến mãi thuốc kê đơn), <code>health + promo</code> (1 SP), <code>mother-baby + promo</code> (0 SP). Loại trừ KM hết hạn, KM tương lai và KM thiếu URL nguồn.</td><td><span class="badge badge-pass">PASS (8)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-37..40</td><td><span class="badge badge-int">Integration</span></td><td>SQL Injection Prevention</td><td>Kiểm thử tấn công SQLi qua từ khóa <code>"' OR 1=1 --"</code> (0 kết quả) và qua chủ đề <code>"health' OR 1=1"</code> (0 kết quả) — xác nhận PreparedStatement bảo vệ tuyệt đối.</td><td><span class="badge badge-pass">PASS (4)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-41..43</td><td><span class="badge badge-int">Integration</span></td><td>Pagination & Offset</td><td>Phân trang chủ đề <code>"health"</code> với <code>limit=2, offset=0</code> (2 SP), <code>offset=2</code> (2 SP), <code>offset=4</code> (rỗng).</td><td><span class="badge badge-pass">PASS (3)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-44..49</td><td><span class="badge badge-int">Integration</span></td><td>Online Purchasability Gating</td><td><code>findStorefrontById</code>: Thuốc OTC có lô <code>CO_SAN</code> thì <code>isPurchasable() = true</code> và tải đúng ảnh; thuốc OTC không có tồn kho thì <code>isPurchasable() = false</code>; thuốc <code>KE_DON</code> (ID 3) và <code>HAN_CHE</code> (ID 4) dù có tồn kho vẫn bị khóa <code>isPurchasable() = false</code> trên kênh Online.</td><td><span class="badge badge-pass">PASS (6)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-50..53</td><td><span class="badge badge-int">Integration</span></td><td>Hidden / Inactive Storefront Guards</td><td><code>findStorefrontById</code> trả về <code>null</code> cho thuốc kê đơn chưa niêm yết (ID 5), thuốc <code>NGUNG_HOAT_DONG</code> (ID 6), thuốc thuộc danh mục ngừng hoạt động (ID 7), và thuốc đặt <code>catalog_visible=0</code> (ID 8).</td><td><span class="badge badge-pass">PASS (4)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>CAT-54..56</td><td><span class="badge badge-int">Integration</span></td><td>Admin Queries & Home Saleable</td><td>Truy vấn quản trị <code>findById(3) != null</code>, <code>findAll()</code> trả đủ 13 bản ghi, <code>countAll() == 13</code>, và <code>findOnlineSaleable()</code> hoạt động chính xác cho trang chủ.</td><td><span class="badge badge-pass">PASS (3)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUITE 2: VnpayPaymentTest -->
+      <div class="suite-card open" data-suite="vnpay">
+        <div class="suite-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="suite-title-group">
+            <span class="badge badge-pass">PASS 64/64</span>
+            <span class="badge badge-hybrid">15 UNIT + 49 INTEGRATION</span>
+            <span class="suite-name">2. VnpayPaymentTest.java — Cổng VNPAY, Chữ Ký HMAC-SHA512, IPN Callback & Giải Phóng Tồn Giữ Chỗ</span>
+          </div>
+          <div class="suite-meta">
+            <span>⏱ 244 ms (Unit) / 777 ms (Full DB)</span>
+            <span>📁 <code>test/payment/VnpayPaymentTest.java</code></span>
+          </div>
+        </div>
+        <div class="suite-body">
+          <div class="suite-desc">
+            <span>Kiểm thử độc lập <code>VnpayConfig</code>, <code>VnpayUtil</code> (15 Unit checks) và kiểm thử tích hợp <code>VnpayIpnServlet</code>, <code>VnpayPaymentServlet</code>, <code>VnpayPaymentDAO</code> (49 Integration checks).</span>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Mã Check</th>
+                  <th style="width: 130px;">Loại Test</th>
+                  <th style="width: 220px;">Nhóm Kịch Bản</th>
+                  <th>Mô Tả Chi Tiết Kịch Bản & Assertion</th>
+                  <th style="width: 100px;">Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="UNIT"><td>VNP-01..05</td><td><span class="badge badge-unit">Unit Test</span></td><td>Configuration & HTTPS Guards</td><td>Tắt thanh toán khi thiếu credential; môi trường <code>production</code> bắt buộc cấu hình <code>returnUrl</code> cố định và từ chối giao thức <code>http://</code>, chỉ chấp nhận <code>https://</code> và trỏ đúng cổng <code>https://pay.vnpay.vn/vpcpay.html</code>.</td><td><span class="badge badge-pass">PASS (5)</span></td></tr>
+                <tr data-level="UNIT"><td>VNP-06..12</td><td><span class="badge badge-unit">Unit Test</span></td><td>Payment URL & HMAC-SHA512</td><td>Sinh URL thanh toán cho đơn <code>901</code> (100,000.00 VND &rarr; <code>vnp_Amount=10000000</code>, <code>vnp_TxnRef=PF901</code>, <code>vnp_BankCode=VNPAYQR</code>); đối chiếu chữ ký <code>vnp_SecureHash</code> độc lập; chấp nhận chữ ký viết hoa; từ chối callback bị sửa đổi số tiền (<code>vnp_Amount=1</code>).</td><td><span class="badge badge-pass">PASS (7)</span></td></tr>
+                <tr data-level="UNIT"><td>VNP-13..15</td><td><span class="badge badge-unit">Unit Test</span></td><td>Reference & Parameter Sanitization</td><td>Từ chối mã đơn nhập nhằng (<code>PF+901</code>, <code>PF0901</code>), mã tràn số 64-bit (<code>PF9999999999999999999</code>) và tên tham số chứa ký tự bất hợp lệ (<code>vnp_Fake&amp;vnp_Amount</code>).</td><td><span class="badge badge-pass">PASS (3)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>VNP-16..31</td><td><span class="badge badge-int">Integration</span></td><td>IPN Success & Browser Return Flow</td><td>Browser return chỉ điều hướng <code>&amp;payment=pending</code> và không tự ý đổi trạng thái DB; khi IPN hợp lệ đến (<code>00/00</code>), trả về <code>RspCode: 00</code>, cập nhật <code>online_payments=THANH_CONG</code>, <code>online_orders.payment_status=DA_THANH_TOAN</code>, giữ nguyên <code>order_status=CHO_XU_LY</code>, lưu mã GD <code>123456</code> và <code>paid_at</code>, bảo toàn <code>on_hand=10</code> và <code>reserved=3</code> (<code>DANG_GIU</code>); gọi lặp lại IPN trả về <code>RspCode: 02</code> (Idempotent); từ chối mã GD xung đột (<code>654321</code> &rarr; <code>RspCode: 99</code>); IPN báo lỗi đến muộn không thể hủy thanh toán đã thu tiền.</td><td><span class="badge badge-pass">PASS (16)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>VNP-32..43</td><td><span class="badge badge-int">Integration</span></td><td>IPN Failure & Bin Stock Release</td><td>Khi IPN báo hủy/thất bại (<code>24/02</code>): trả về <code>RspCode: 00</code>, chuyển <code>online_payments=THAT_BAI</code>, <code>online_orders=DA_HUY</code>, giải phóng tồn giữ chỗ về <code>0</code> ở cả bảng lô (<code>inventory_batches</code>) và vị trí kệ/bin (<code>inventory_batch_locations</code>), giữ nguyên <code>on_hand=10</code>, đổi trạng thái giữ chỗ sang <code>DA_GIAI_PHONG</code>, ghi đúng 1 dòng lịch sử biến động kho; gọi lặp lại không giải phóng 2 lần; callback thành công đến muộn không thể kích hoạt lại đơn đã hủy.</td><td><span class="badge badge-pass">PASS (12)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>VNP-44..59</td><td><span class="badge badge-int">Integration</span></td><td>Invalid Notification Defenses</td><td>Từ chối chữ ký sai (<code>97</code>), sai số tiền có chữ ký (<code>04</code>), sai <code>vnp_TmnCode</code> (<code>97</code>), thiếu <code>vnp_TransactionStatus</code> (<code>99</code>), 6 trạng thái giao dịch treo <code>01, 04, 05, 06, 07, 09</code> (<code>99</code>), tham số trùng lặp (<code>97</code>), đơn hàng không tồn tại <code>PF902</code> (<code>01</code>), mã giao dịch bằng <code>0</code> khi báo thành công (<code>99</code>); đảm bảo không làm thay đổi trạng thái đơn và tồn kho.</td><td><span class="badge badge-pass">PASS (16)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>VNP-60..64</td><td><span class="badge badge-int">Integration</span></td><td>Database Guards & Rollback</td><td>Chặn thanh toán IPN cho đơn COD (<code>INVALID_PAYMENT_STATE</code>) hoặc sai provider (<code>OTHER</code>); khi <code>reserved_quantity</code> không khớp giữa lô và phiếu giữ chỗ, giao dịch tự động rollback (<code>DB_ERROR</code>), bảo toàn trạng thái đơn và lịch sử kho.</td><td><span class="badge badge-pass">PASS (5)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUITE 3: SePayPaymentTest -->
+      <div class="suite-card open" data-suite="sepay">
+        <div class="suite-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="suite-title-group">
+            <span class="badge badge-pass">PASS 114/114</span>
+            <span class="badge badge-hybrid">34 UNIT + 80 INTEGRATION</span>
+            <span class="suite-name">3. SePayPaymentTest.java — Thanh Toán Chuyển Khoản VietQR, Webhook HMAC-SHA256, JSON Parser & Virtual Account</span>
+          </div>
+          <div class="suite-meta">
+            <span>⏱ 747 ms</span>
+            <span>📁 <code>test/payment/SePayPaymentTest.java</code></span>
+          </div>
+        </div>
+        <div class="suite-body">
+          <div class="suite-desc">
+            <span>Kiểm thử toàn diện luồng thanh toán ngân hàng qua SePay: cấu hình, tạo mã VietQR, bóc tách nội dung chuyển khoản, bộ giải mã JSON bảo mật (34 Unit checks) và xử lý Webhook, đặt hàng giữ chỗ theo Bin, chống phát lại, tài khoản ảo VA (80 Integration checks).</span>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Mã Check</th>
+                  <th style="width: 130px;">Loại Test</th>
+                  <th style="width: 220px;">Nhóm Kịch Bản</th>
+                  <th>Mô Tả Chi Tiết Kịch Bản & Assertion</th>
+                  <th style="width: 100px;">Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="UNIT"><td>SEP-01..11</td><td><span class="badge badge-unit">Unit Test</span></td><td>Config, Memo Parser & VietQR URL</td><td>Fail-closed (HTTP 503) khi chưa cấu hình secret; nhận diện mã <code>PFSP901</code> không phân biệt hoa thường; từ chối memo chứa 2 mã (<code>PFSP901 PFSP902</code>), mã dính chữ (<code>XPFSP901</code>), số 0 ở đầu (<code>PFSP0901</code>), tràn số; sinh URL <code>https://vietqr.app/img?...amount=100000&amp;des=PFSP901</code>; ném <code>ArithmeticException</code> nếu số tiền có phần thập phân lẻ (<code>100000.50</code> — không bao giờ làm tròn số tiền).</td><td><span class="badge badge-pass">PASS (11)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>SEP-12..30</td><td><span class="badge badge-int">Integration</span></td><td>Webhook Success, Replay & Advisory Lock</td><td>Webhook hợp lệ trả HTTP 200, cập nhật <code>THANH_CONG</code>, <code>DA_THANH_TOAN</code> và tự động xác nhận đơn <code>DA_XAC_NHAN</code>, lưu <code>SEPAY:1001</code>, bảo toàn tồn kho (<code>reserved=3, on_hand=10</code>); chống replay (<code>ALREADY_SUCCESS</code>); tự động đối soát đơn cũ đang chờ; không làm lùi tiến độ đơn đang chuẩn bị (<code>DANG_CHUAN_BI</code>) hoặc hồi sinh đơn đã hủy (<code>DA_HUY</code>); chặn biên lai thứ 2 ghi đè; giải phóng MySQL lock <code>IS_FREE_LOCK('PharmaFlow:SePay:1001') == 1</code>; chặn dùng 1 biên lai thanh toán cho đơn khác (<code>RECEIPT_ALREADY_USED</code>).</td><td><span class="badge badge-pass">PASS (19)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>SEP-31..49</td><td><span class="badge badge-int">Integration</span></td><td>Invalid Callbacks & Reconciliation</td><td>Từ chối chữ ký giả mạo (401), timestamp quá hạn -600s (401) hoặc tương lai +600s (401), sai số TK nhận (403), sai ngân hàng (403), trùng trường <code>transferAmount</code> (400), lỗi URL encoding <code>%ZZ</code> (400), số tiền dạng mũ <code>1e5</code> (400), ID âm (400); bỏ qua giao dịch tiền ra (<code>out</code> &rarr; 200) và chuyển khoản không có mã đơn (200); chuyển thiếu tiền (<code>99999</code>) hoặc thừa tiền (<code>100001</code>) giữ nguyên <code>CHO_THANH_TOAN</code> để đối soát thủ công, không tự động xuất hay giải phóng kho; chặn xác nhận chéo provider VNPAY.</td><td><span class="badge badge-pass">PASS (19)</span></td></tr>
+                <tr data-level="UNIT"><td>SEP-50..52</td><td><span class="badge badge-unit">Unit Test</span></td><td>Removed Legacy Checkout Guard</td><td>Kiểm thử <code>OnlineOrderServlet.handlePlace</code> từ chối các phương thức thanh toán trực tuyến cũ/không hợp lệ (<code>THANH_TOAN_TRUC_TUYEN</code> không chỉ định SePay, <code>VNPAY</code>, <code>UNKNOWN</code>) và điều hướng về <code>&amp;err=payment_method</code>.</td><td><span class="badge badge-pass">PASS (3)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>SEP-53..68</td><td><span class="badge badge-int">Integration</span></td><td>Atomic Checkout, Bin Reservation & Ownership</td><td><code>OnlineOrderDAO.placeOrder</code> từ chối tạo đơn VNPAY mới (bảo toàn giỏ hàng và tồn kho); tạo đơn SePay nguyên tử, tiêu thụ giỏ hàng (<code>DA_CHUYEN_THANH_DON</code>), tăng tồn giữ chỗ từ 3 lên 4 ở cả bảng lô (<code>inventory_batches</code>) và bảng vị trí bin (<code>inventory_batch_locations</code>); chặn khách hàng khác (ID 998) xem trộm đơn của khách 999; nhận biên lai Webhook ngay sau khi đặt hàng thành công.</td><td><span class="badge badge-pass">PASS (16)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>SEP-69..80</td><td><span class="badge badge-int">Integration</span></td><td>Virtual Account (VA) Routing</td><td>Khi cấu hình tài khoản ảo <code>sepay.vaAccount=VATEST0000001</code>: mã VietQR tự động hướng về số VA trong khi giữ nguyên TK chính; từ chối biên lai thiếu <code>subAccount</code> (403) hoặc sai <code>subAccount</code> (403) hoặc đúng VA nhưng sai TK chính (403); chỉ chấp nhận khi khớp đồng thời cả TK chính và VA (200 &rarr; <code>DA_THANH_TOAN</code>).</td><td><span class="badge badge-pass">PASS (12)</span></td></tr>
+                <tr data-level="UNIT"><td>SEP-81..102</td><td><span class="badge badge-unit">Unit Test</span></td><td>Hardened JSON Parser Security</td><td>Giải mã chính xác số nguyên 64-bit vượt chuẩn IEEE-754 float (<code>9007199254740993</code>), giá trị <code>null</code>, chuỗi UTF-8 tiếng Việt và emoji surrogate pair (<code>💊</code>); từ chối 16 mẫu JSON độc hại/sai quy cách (mảng gốc, đa đối tượng, số có 0 ở đầu, dấu +, dấu phẩy thừa, khóa trùng lặp qua mã thoát Unicode <code>\u0069d</code>, đối tượng/mảng lồng nhau, mã thoát <code>\x20</code>, surrogate lẻ, xuống dòng thô, chuỗi chưa đóng); từ chối byte UTF-8 hỏng và giới hạn kích thước tối đa 16 KiB.</td><td><span class="badge badge-pass">PASS (20)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>SEP-103..114</td><td><span class="badge badge-int">Integration</span></td><td>JSON Webhook End-to-End Flow</td><td>Xử lý gói tin kiểm tra kết nối <code>{"test":true}</code> (HTTP 200 nhưng không gạch nợ đơn hàng); xác thực chữ ký HMAC trên raw JSON body (401 nếu sai); từ chối <code>text/plain</code> (415), số tiền dạng mũ <code>1e5</code> (400), sai TK nhận (403), lặp trường <code>code</code> (400); kiểm tra bắt buộc VA trên JSON payload và xác nhận thanh toán JSON hoàn tất + idempotent.</td><td><span class="badge badge-pass">PASS (12)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUITE 4: payment-status.test.js -->
+      <div class="suite-card open" data-suite="polling">
+        <div class="suite-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="suite-title-group">
+            <span class="badge badge-pass">PASS 14/14</span>
+            <span class="badge badge-unit">UNIT TEST</span>
+            <span class="suite-name">4. payment-status.test.js — Trạng Thái Polling Thanh Toán Trên Trình Duyệt (Client-Side JS)</span>
+          </div>
+          <div class="suite-meta">
+            <span>⏱ 57 ms</span>
+            <span>📁 <code>test/payment/payment-status.test.js</code></span>
+          </div>
+        </div>
+        <div class="suite-body">
+          <div class="suite-desc">
+            <span>Kiểm thử đơn vị <code>web/js/payment-status.js</code> trong môi trường cô lập <code>node:vm</code> cho cả trang Chi tiết đơn hàng và trang Danh sách đơn hàng.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Mã Check</th>
+                  <th style="width: 130px;">Loại Test</th>
+                  <th style="width: 220px;">Nhóm Kịch Bản</th>
+                  <th>Mô Tả Chi Tiết Kịch Bản & Assertion</th>
+                  <th style="width: 100px;">Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="UNIT"><td>POL-01</td><td><span class="badge badge-unit">Unit Test</span></td><td>Detail Page — Pending Poll</td><td>Khi trạng thái trả về <code>CHO_THANH_TOAN</code>: không redirect, đặt hẹn giờ (timer = 1) để tiếp tục hỏi thăm trạng thái.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="UNIT"><td>POL-02</td><td><span class="badge badge-unit">Unit Test</span></td><td>Detail Page — Paid Transition</td><td>Khi chuyển sang <code>DA_THANH_TOAN</code>: gọi <code>location.replace</code> với <code>?action=detail&amp;id=901&amp;ok=paid</code>, xóa tham số <code>payment=pending</code> và dừng timer.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="UNIT"><td>POL-03</td><td><span class="badge badge-unit">Unit Test</span></td><td>Detail Page — Failed Transition</td><td>Khi chuyển sang <code>THAT_BAI</code>: điều hướng tới <code>&amp;err=payment_failed</code> và dừng polling.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="UNIT"><td>POL-04</td><td><span class="badge badge-unit">Unit Test</span></td><td>Detail Page — Network Resilience</td><td>Khi rớt mạng tạm thời (<code>fetch</code> ném lỗi): không văng lỗi giao diện, tự động đặt lại timer để thử lại.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="UNIT"><td>POL-05</td><td><span class="badge badge-unit">Unit Test</span></td><td>Detail Page — Session Redirect</td><td>Khi phiên đăng nhập hết hạn (<code>response.redirected = true</code>): dừng timer và hiển thị thông báo yêu cầu đăng nhập lại.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="UNIT"><td>POL-06</td><td><span class="badge badge-unit">Unit Test</span></td><td>Detail Page — HTTP 404</td><td>Khi đơn hàng không tồn tại (HTTP 404): dừng timer và cập nhật thông báo <code>"Không tìm thấy..."</code>.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="UNIT"><td>POL-07..08</td><td><span class="badge badge-unit">Unit Test</span></td><td>Tab Visibility & 20m Timeout</td><td>Tạm ngưng gọi mạng khi tab trình duyệt bị ẩn (<code>document.hidden = true</code>); dừng hẳn polling sau 20 phút (<code>expired = true</code>).</td><td><span class="badge badge-pass">PASS (2)</span></td></tr>
+                <tr data-level="UNIT"><td>POL-09..14</td><td><span class="badge badge-unit">Unit Test</span></td><td>Order List Page Multi-Row Polling</td><td>Trang danh sách đơn hàng: không gọi mạng nếu không có đơn chờ; hỏi thăm song song nhiều đơn chờ; tự động <code>location.reload()</code> ngay khi có 1 đơn chuyển sang <code>DA_THANH_TOAN</code>; tự thử lại khi lỗi mạng; dừng khi gặp HTTP 401 hoặc hết hạn 20 phút.</td><td><span class="badge badge-pass">PASS (6)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUITE 5: webhook-gateway.test.cjs -->
+      <div class="suite-card open" data-suite="gateway">
+        <div class="suite-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="suite-title-group">
+            <span class="badge badge-pass">PASS 12/12</span>
+            <span class="badge badge-int">INTEGRATION TEST</span>
+            <span class="suite-name">5. webhook-gateway.test.cjs — Cổng Reverse Proxy Bảo Vệ Webhook SePay</span>
+          </div>
+          <div class="suite-meta">
+            <span>⏱ 449 ms</span>
+            <span>📁 <code>test/payment/webhook-gateway.test.cjs</code></span>
+          </div>
+        </div>
+        <div class="suite-body">
+          <div class="suite-desc">
+            <span>Kiểm thử tích hợp HTTP Server thực tế cho <code>tools/sepay-webhook-gateway.cjs</code> đứng trước Tomcat.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Mã Check</th>
+                  <th style="width: 130px;">Loại Test</th>
+                  <th style="width: 220px;">Nhóm Kịch Bản</th>
+                  <th>Mô Tả Chi Tiết Kịch Bản & Assertion</th>
+                  <th style="width: 100px;">Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="INTEGRATION"><td>GW-01</td><td><span class="badge badge-int">Integration</span></td><td>Healthcheck Isolation</td><td><code>GET /healthz</code> trả về HTTP 200 <code>{"service":"PharmaFlow-SePay-webhook"}</code> mà không gọi vào Tomcat hay lộ thông tin cấu hình.</td><td><span class="badge badge-pass">PASS</span></td></tr>
+                <tr data-level="INTEGRATION"><td>GW-02..03</td><td><span class="badge badge-int">Integration</span></td><td>Route & Method Whitelisting</td><td>Chặn toàn bộ các route khác (<code>/</code>, <code>/Pharma_Flow/admin</code>, <code>/Pharma_Flow/orders</code>, query string lạ, URL-encoded path) với HTTP 404; chặn phương thức <code>GET</code> vào webhook với HTTP 405.</td><td><span class="badge badge-pass">PASS (2)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>GW-04..05</td><td><span class="badge badge-int">Integration</span></td><td>Media Type & Payload Size Guard</td><td>Từ chối <code>text/xml</code> và <code>content-encoding: gzip</code> (HTTP 415); chặn payload vượt quá <code>MAX_BYTES</code> cả ở chế độ <code>content-length</code> cố định và <code>transfer-encoding: chunked</code> (HTTP 413) trước khi chạm tới Tomcat.</td><td><span class="badge badge-pass">PASS (2)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>GW-06..07</td><td><span class="badge badge-int">Integration</span></td><td>Byte-for-Byte Forwarding & Header Stripping</td><td>Chuyển tiếp nguyên vẹn từng byte của cả form-urlencoded và JSON cùng chữ ký <code>x-sepay-signature</code>, <code>x-sepay-timestamp</code>; tự động lọc bỏ <code>cookie</code>, <code>authorization</code>, <code>x-forwarded-host</code> để chống giả mạo phiên.</td><td><span class="badge badge-pass">PASS (2)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>GW-08..10</td><td><span class="badge badge-int">Integration</span></td><td>Upstream Error & Leak Prevention</td><td>Giữ nguyên mã lỗi 401/403/503 từ servlet; chặn rò rỉ trang HTML lỗi, header <code>Location</code> redirect và <code>Set-Cookie</code> của Tomcat ra ngoài internet (chuyển thành HTTP 502 chuẩn hóa); từ chối phản hồi JSON sai định dạng hoặc quá khổ từ upstream (502).</td><td><span class="badge badge-pass">PASS (3)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>GW-11..12</td><td><span class="badge badge-int">Integration</span></td><td>Timeout & Upstream Down Handling</td><td>Trả về HTTP 503 đúng hạn khi Tomcat bị treo (timeout) hoặc khi Tomcat dừng hoạt động để SePay có thể retry an toàn.</td><td><span class="badge badge-pass">PASS (2)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUITE 6: local-profile.test.ps1 -->
+      <div class="suite-card open" data-suite="dpapi">
+        <div class="suite-header" onclick="this.parentElement.classList.toggle('open')">
+          <div class="suite-title-group">
+            <span class="badge badge-pass">PASS 12/12</span>
+            <span class="badge badge-int">INTEGRATION TEST</span>
+            <span class="suite-name">6. local-profile.test.ps1 — Bảo Mật Lưu Trữ Khóa Bí Mật Thanh Toán Bằng Windows DPAPI</span>
+          </div>
+          <div class="suite-meta">
+            <span>⏱ 238 ms</span>
+            <span>📁 <code>test/payment/local-profile.test.ps1</code></span>
+          </div>
+        </div>
+        <div class="suite-body">
+          <div class="suite-desc">
+            <span>Kiểm thử tích hợp script quản lý cấu hình <code>tools/configure-sepay.ps1</code> với cơ chế mã hóa DPAPI của Windows.</span>
+          </div>
+          <div class="table-wrap">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Mã Check</th>
+                  <th style="width: 130px;">Loại Test</th>
+                  <th style="width: 220px;">Nhóm Kịch Bản</th>
+                  <th>Mô Tả Chi Tiết Kịch Bản & Assertion</th>
+                  <th style="width: 100px;">Trạng Thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-level="INTEGRATION"><td>DPAPI-01..04</td><td><span class="badge badge-int">Integration</span></td><td>SecureString Encryption & Round-Trip</td><td>Lưu cấu hình mặc định đặt <code>Enabled = false</code>; lưu khóa dưới dạng <code>System.Security.SecureString</code>; kiểm tra file XML tuyệt đối không chứa chuỗi khóa dạng rõ (plaintext); giải mã ngược bằng tài khoản Windows hiện tại khớp 100% khóa gốc.</td><td><span class="badge badge-pass">PASS (4)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>DPAPI-05..07</td><td><span class="badge badge-int">Integration</span></td><td>Safe Enable Confirmation Guard</td><td>Từ chối lệnh <code>-Action Enable</code> nếu thiếu cờ xác nhận <code>-WebhookConfirmed</code> (giữ nguyên <code>Enabled = false</code>); chỉ bật <code>Enabled = true</code> khi có xác nhận tường minh.</td><td><span class="badge badge-pass">PASS (3)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>DPAPI-08..11</td><td><span class="badge badge-int">Integration</span></td><td>Input Validation & Atomic Preservation</td><td>Từ chối khóa quá ngắn (<code>short-test-key</code>), số tài khoản sai định dạng (<code>bad account</code>), và khóa có khoảng trắng thừa ở đầu/cuối; đảm bảo mã băm SHA256 của file cấu hình hiện có được giữ nguyên vẹn khi lệnh cập nhật bị từ chối.</td><td><span class="badge badge-pass">PASS (4)</span></td></tr>
+                <tr data-level="INTEGRATION"><td>DPAPI-12</td><td><span class="badge badge-int">Integration</span></td><td>Non-Destructive Disable</td><td>Lệnh <code>-Action Disable</code> tắt cổng thanh toán (<code>Enabled = false</code>) mà không làm mất thông tin khóa đã lưu.</td><td><span class="badge badge-pass">PASS (1)</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 3: DB MIGRATION & DIAGNOSTICS -->
+    <section id="tab-migration" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛠️ Phân Tích Quá Trình Kiểm Thử & Khắc Phục Schema Migration (F04 Warehouse Locations)</div>
+          <span class="badge badge-pass">Resolved & Verified</span>
+        </div>
+
+        <div class="callout warning">
+          <h4>⚠️ Phát hiện ở Lượt chạy #1 (Pre-Migration State)</h4>
+          <p>
+            Khi chạy lần đầu trên cơ sở dữ liệu <code>pharmaflow2</code> được khôi phục từ bản snapshot <code>sql/pharmaflow2_full_20261102.sql</code>:
+            5/7 lượt thực thi đạt <strong>PASS</strong> ngay lập tức (<code>CatalogFilterTest</code>, <code>VnpayPaymentTest</code> Unit mode, <code>payment-status.test.js</code>, <code>webhook-gateway.test.cjs</code>, <code>local-profile.test.ps1</code>).
+            Tuy nhiên, 2 bài kiểm thử tích hợp sâu với DB là <code>VnpayPaymentTest --database</code> và <code>SePayPaymentTest</code> báo lỗi:
+            <code>java.sql.SQLSyntaxErrorException: Table 'pharmaflow2.storage_zones' doesn't exist</code> tại <code>VnpayPaymentTest$Fixture.createTemporaryTable</code>.
+          </p>
+        </div>
+
+        <div class="callout success">
+          <h4>✅ Nguyên nhân gốc rễ & Xử lý ở Lượt chạy #2 (Post-Migration State)</h4>
+          <p>
+            Theo tài liệu hướng dẫn trong <code>README.md</code> (dòng 61–66), sau khi nạp <code>sql/pharmaflow2_full_20261102.sql</code>, hệ thống yêu cầu chạy bản nâng cấp vị trí kho <strong><code>sql/migration_001_warehouse_locations.sql</code></strong> (bổ sung 4 bảng <code>storage_zones</code>, <code>storage_racks</code>, <code>storage_bins</code>, <code>inventory_batch_locations</code> và cột <code>bin_id</code> cho nghiệp vụ giữ chỗ/xuất nhập kho theo vị trí kệ).
+            Sau khi thực thi <code>sql/migration_001_warehouse_locations.sql</code> trên <code>pharmaflow2</code>, toàn bộ <strong>7/7 lượt thực thi (272/272 checks) đều đạt PASS 100%</strong>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lượt Thực Thi</th>
+                <th>Trạng Thái Schema <code>pharmaflow2</code></th>
+                <th>Suites Đạt (Pass)</th>
+                <th>Checks Đạt (Pass)</th>
+                <th>Ghi Chú Kỹ Thuật</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Lượt #1 (Pre-Migration)</strong></td>
+                <td>Chỉ mới nạp <code>pharmaflow2_full_20261102.sql</code></td>
+                <td>5 / 7 lượt chạy</td>
+                <td>109 / 272 checks</td>
+                <td>Phát hiện thiếu migration <code>sql/migration_001_warehouse_locations.sql</code> (thiếu bảng <code>storage_zones</code>, <code>storage_racks</code>, <code>storage_bins</code>, <code>inventory_batch_locations</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>Lượt #2 (Post-Migration)</strong></td>
+                <td>Đã áp dụng <code>migration_001_warehouse_locations.sql</code></td>
+                <td><strong>7 / 7 lượt chạy</strong></td>
+                <td><strong>272 / 272 checks</strong></td>
+                <td>Tất cả Unit Test & Integration Test hoạt động hoàn hảo; kiểm tra đối soát tồn kho lô và vị trí bin (<code>TMP / UNASSIGNED / BIN-UNKNOWN</code>) khớp 100%.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RAW CONSOLE LOGS -->
+    <section id="tab-logs" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💻 Lệnh Thực Thi & Raw Console Output</div>
+        </div>
+        <p style="font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px;">
+          Lưu ý: Các dòng <code>WARNING</code> từ <code>VnpayPaymentDAO</code> và <code>SePayWebhookServlet</code> trong log dưới đây là <strong>hành vi mong đợi (Expected Negative Test Logs)</strong> khi bộ test cố tình gửi chữ ký giả mạo, timestamp hết hạn và số tiền lệch để kiểm tra cơ chế phòng vệ của hệ thống.
+        </p>
+        <div class="terminal"><span class="cmd-line">PS E:\FA26_ISP392_IS2005_G3\05_Development\Pharma_Flow-main&gt; # 1. Compile source &amp; test classes</span>
+<span class="cmd-line">PS&gt; javac -encoding UTF-8 -cp "lib\jakarta.servlet-api.jar;web\WEB-INF\lib\*" -d build\test-classes (src/java/**/*.java + test/**/*.java)</span>
+Compile ExitCode: 0
+
+<span class="cmd-line">PS&gt; # 2. Run CatalogFilterTest (Java + MySQL Integration)</span>
+<span class="cmd-line">PS&gt; java -cp "build\test-classes;lib\jakarta.servlet-api.jar;web\WEB-INF\lib\*" catalog.CatalogFilterTest</span>
+PASS 56 catalog checks; only connection-local temporary tables were changed
+CatalogFilterTest ExitCode: 0 | TimeMs: 631
+
+<span class="cmd-line">PS&gt; # 3. Run VnpayPaymentTest (Standalone Unit Mode)</span>
+<span class="cmd-line">PS&gt; java -cp "build\test-classes;lib\jakarta.servlet-api.jar;web\WEB-INF\lib\*" payment.VnpayPaymentTest</span>
+PASS 15 checks; no real bank payment was initiated
+VnpayPaymentTest (Unit) ExitCode: 0 | TimeMs: 244
+
+<span class="cmd-line">PS&gt; # 4. Run VnpayPaymentTest --database (Unit + MySQL DB Integration Mode)</span>
+<span class="cmd-line">PS&gt; java -cp "build\test-classes;lib\jakarta.servlet-api.jar;web\WEB-INF\lib\*" payment.VnpayPaymentTest --database</span>
+<span class="warn-line">thg 11 09, 2026 11:03:25 SA dao.VnpayPaymentDAO processSuccess
+WARNING: VNPAY amount mismatch for order 901: signed 1 vs DB 10.000.000</span>
+PASS 64 checks; no real bank payment was initiated
+VnpayPaymentTest (--database) ExitCode: 0 | TimeMs: 777
+
+<span class="cmd-line">PS&gt; # 5. Run SePayPaymentTest (Unit + MySQL DB Integration Mode)</span>
+<span class="cmd-line">PS&gt; java -cp "build\test-classes;lib\jakarta.servlet-api.jar;web\WEB-INF\lib\*" payment.SePayPaymentTest</span>
+<span class="warn-line">thg 11 09, 2026 11:03:26 SA controller.SePayWebhookServlet doPost
+WARNING: SePay authentication rejected: type=application/x-www-form-urlencoded, timestamp=current, signatureFormatValid=true, bodyBytes=101
+thg 11 09, 2026 11:03:26 SA controller.SePayWebhookServlet doPost
+WARNING: SePay authentication rejected: type=application/x-www-form-urlencoded, timestamp=expired or clock skew, signatureFormatValid=true, bodyBytes=101
+thg 11 09, 2026 11:03:26 SA controller.SePayWebhookServlet doPost
+WARNING: SePay authentication rejected: type=application/x-www-form-urlencoded, timestamp=expired or clock skew, signatureFormatValid=true, bodyBytes=101
+thg 11 09, 2026 11:03:26 SA controller.SePayWebhookServlet doPost
+WARNING: SePay receipt 2005, order 901 requires reconciliation: AMOUNT_MISMATCH
+thg 11 09, 2026 11:03:26 SA controller.SePayWebhookServlet doPost
+WARNING: SePay receipt 2006, order 901 requires reconciliation: AMOUNT_MISMATCH
+thg 11 09, 2026 11:03:26 SA controller.SePayWebhookServlet doPost
+WARNING: SePay authentication rejected: type=application/json, timestamp=current, signatureFormatValid=true, bodyBytes=135</span>
+PASS 114 SePay checks; only synthetic bank events were used
+SePayPaymentTest ExitCode: 0 | TimeMs: 747
+
+<span class="cmd-line">PS&gt; # 6. Run payment-status.test.js (Node.js Browser Polling Unit Test)</span>
+<span class="cmd-line">PS&gt; node test\payment\payment-status.test.js</span>
+PASS 14 payment status browser scenarios
+payment-status.test.js ExitCode: 0 | TimeMs: 57
+
+<span class="cmd-line">PS&gt; # 7. Run webhook-gateway.test.cjs (Node.js HTTP Reverse Proxy Integration Test)</span>
+<span class="cmd-line">PS&gt; node --test test\payment\webhook-gateway.test.cjs</span>
+✔ development webhook gateway (343.2572ms)
+  ✔ health is available without exposing payment readiness or secrets (22.6606ms)
+  ✔ all other routes and noncanonical webhook paths are blocked (22.8434ms)
+  ✔ webhook only accepts POST (3.2044ms)
+  ✔ unsupported media and compressed payloads are refused (7.6497ms)
+  ✔ oversized fixed-length and chunked input never reaches Tomcat (12.662ms)
+  ✔ raw bytes and signature survive; cookies and authorization do not pass through (7.2856ms)
+  ✔ JSON is forwarded byte for byte without reserializing the signed payload (2.6075ms)
+  ✔ authentication failures and unconfigured servlet remain failures (5.7354ms)
+  ✔ Tomcat HTML, redirects and response cookies are not exposed (2.8208ms)
+  ✔ malformed and excessive upstream output is refused (8.3627ms)
+  ✔ unresponsive upstream fails within the deadline (251.4044ms)
+  ✔ stopped Tomcat reports failure so SePay can retry (2.4193ms)
+ℹ tests 13 | suites 0 | pass 13 | fail 0 | cancelled 0 | skipped 0
+webhook-gateway.test.cjs ExitCode: 0 | TimeMs: 449
+
+<span class="cmd-line">PS&gt; # 8. Run local-profile.test.ps1 (PowerShell Windows DPAPI Integration Test)</span>
+<span class="cmd-line">PS&gt; .\test\payment\local-profile.test.ps1</span>
+PASS 12 local payment profile checks; no real credentials or bank payments used
+local-profile.test.ps1 ExitCode: 0 | TimeMs: 238</div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function toggleAllSuites(open) {
+      document.querySelectorAll('.suite-card').forEach(card => {
+        if (open) card.classList.add('open');
+        else card.classList.remove('open');
+      });
+    }
+
+    function filterDetails() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const level = document.getElementById('levelFilter').value;
+      const suite = document.getElementById('suiteFilter').value;
+
+      document.querySelectorAll('.suite-card').forEach(card => {
+        const cardSuite = card.getAttribute('data-suite');
+        if (suite !== 'ALL' && cardSuite !== suite) {
+          card.style.display = 'none';
+          return;
+        }
+
+        let visibleRows = 0;
+        card.querySelectorAll('tbody tr').forEach(row => {
+          const rowLevel = row.getAttribute('data-level');
+          const text = row.innerText.toLowerCase();
+          const matchLevel = (level === 'ALL' || rowLevel === level);
+          const matchText = (!q || text.includes(q));
+
+          if (matchLevel && matchText) {
+            row.style.display = '';
+            visibleRows++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        card.style.display = visibleRows > 0 ? '' : 'none';
+        if (visibleRows > 0 && (q || level !== 'ALL' || suite !== 'ALL')) {
+          card.classList.add('open');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+

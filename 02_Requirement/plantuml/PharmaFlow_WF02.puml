@@ -1,0 +1,53 @@
+@startuml PharmaFlow_WF02
+title WF02 - Mở ca và bán hàng POS an toàn
+skinparam backgroundColor #F8FBFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EAF4FF
+  BorderColor #1565C0
+  FontColor #0D47A1
+  StartColor #D7ECFF
+  EndColor #D7ECFF
+}
+skinparam arrow Color #1565C0
+start
+partition "Nhân viên bán hàng" {
+  :WF02.01 Mở ca và khai báo tiền đầu ca;
+}
+partition "PharmaFlow" {
+  if (Có ca Open?) then (Có)
+    :Cho phép truy cập POS;
+  else (Không)
+    :Chuyển hướng đến Mở ca;
+    stop
+  endif
+}
+partition "Nhân viên / Barcode Scanner" {
+  :WF02.02 Quét mã hoặc tìm thuốc;
+  :WF02.03 Chọn số lượng và đơn vị bán;
+}
+partition "PharmaFlow" {
+  :WF02.04 Kiểm tra tồn, HSD, Rx/OTC,
+  giá và quy đổi về đơn vị cơ sở;
+  if (Có thuốc Rx?) then (Có)
+    :WF02.05 Nhân viên/Dược sĩ đính kèm
+    đơn và thông tin bác sĩ;
+  endif
+  :WF02.06 Kiểm tra DDI và dị ứng;
+  if (DDI nghiêm trọng?) then (Có)
+    :Dược sĩ/Admin override có lý do;
+  else (Không)
+    :Tiếp tục không cần override;
+  endif
+  :WF02.07 Áp dụng khuyến mãi/tích điểm hợp lệ;
+}
+partition "Nhân viên / Khách hàng" {
+  :WF02.08 Chọn phương thức thanh toán và xác nhận;
+}
+partition "PharmaFlow" {
+  :WF02.09 Trừ kho theo FEFO, ghi batch/HSD và COGS;
+  :WF02.10 In biên lai, cập nhật ca,
+  điểm và hàng đợi DAV;
+}
+stop
+@enduml

@@ -1,0 +1,41 @@
+@startuml PharmaFlow_WF06
+title WF06 - Điều hành, báo cáo, dự báo AI và GPP
+skinparam backgroundColor #F8FBFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EAF4FF
+  BorderColor #1565C0
+  FontColor #0D47A1
+  StartColor #D7ECFF
+  EndColor #D7ECFF
+}
+skinparam arrow Color #1565C0
+start
+partition "Admin" {
+  :WF06.01 Mở dashboard và chọn chỉ số/khoảng thời gian;
+}
+partition "PharmaFlow" {
+  :WF06.02 Tổng hợp doanh số, tồn, cận hạn,
+  giá trị tồn và biên lợi nhuận;
+  :WF06.03 Tạo báo cáo theo sản phẩm/thời gian;
+  :WF06.04 Ẩn danh chuỗi doanh số trước khi gửi AI;
+}
+partition "Google Gemini AI" {
+  :WF06.05 Trả dự báo tháng tới và gợi ý nhu cầu;
+}
+partition "Admin" {
+  :WF06.06 Đánh giá và chuyển gợi ý sang WF04;
+}
+partition "PharmaFlow" {
+  :WF06.07 Đưa hóa đơn/phiếu nhập vào hàng đợi DAV;
+}
+partition "DAV + PharmaFlow" {
+  if (Đồng bộ trong 24 giờ thành công?) then (Có)
+    :WF06.08 Đánh dấu SYNCED;
+  else (Không)
+    :Retry exponential backoff và đánh dấu SYNC_FAILED;
+    :Thông báo Admin để xử lý;
+  endif
+}
+stop
+@enduml

@@ -1,0 +1,47 @@
+@startuml PharmaFlow_WF05
+title WF05 - Hồ sơ bệnh nhân và đổi trả/hoàn tiền
+skinparam backgroundColor #F8FBFF
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EAF4FF
+  BorderColor #1565C0
+  FontColor #0D47A1
+  StartColor #D7ECFF
+  EndColor #D7ECFF
+}
+skinparam arrow Color #1565C0
+start
+if (Nhu cầu nghiệp vụ?) then (Hồ sơ bệnh nhân)
+  partition "Dược sĩ" {
+    :WF05.01 Tạo/cập nhật hồ sơ
+    khi có đồng ý lưu trữ;
+  }
+  partition "PharmaFlow" {
+    :WF05.02 Liên kết lịch sử mua,
+    dị ứng và thuốc dùng;
+  }
+  partition "PharmaFlow / Dịch vụ thông báo" {
+    :WF05.03 Tạo nhắc mua lại khi gần hết liều;
+  }
+else (Đổi trả)
+  partition "Khách hàng / Nhân viên" {
+    :WF05.04 Xuất trình hóa đơn và yêu cầu trả/đổi;
+  }
+  partition "PharmaFlow / Dược sĩ" {
+    :WF05.05 Kiểm tra hóa đơn, thời hạn,
+    loại thuốc và điều kiện cold-chain;
+    if (Đủ điều kiện?) then (Có)
+      :WF05.06 Kiểm tra vật lý và batch gốc;
+      if (Đạt kiểm định?) then (Có)
+        :WF05.07 Hoàn tiền và cộng lại đúng batch;
+        :WF05.08 Ghi audit, phiếu hoàn và cập nhật tồn;
+      else (Không)
+        :Từ chối và ghi lý do;
+      endif
+    else (Không)
+      :Từ chối đổi trả và ghi lý do;
+    endif
+  }
+endif
+stop
+@enduml

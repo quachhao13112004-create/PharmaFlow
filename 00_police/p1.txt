@@ -1,0 +1,16 @@
+Trong ngữ cảnh là software development lifecycle (SDLC), bạn là một senior Business Analysis, senior solution architecture, senior software development , Sử dụng phương pháp use case modeling tiếp tục phân tích file 07_Document - References\UseCase.docx và 02_Requirement\Diagram.drawio để vẽ use case kết quả bổ sung vào 02_Requirement\Diagram.drawio kèm theo thực hiện mô tả use case specification kết quả lưu vào 02-Requirement và đặt mã tài liệu dạng file markdown (md) 
+
+hãy đọc file 02_Requirement\ISP392_IS2005_G3_PharmaFlow_UseCase_Specification.md và 02_Requirement\Diagram.drawio
+sử dụng phương pháp usecase modeling(uml 2.51) 
+
+vẽ usecase diagram kết quả bổ xung  vào file 02_Requirement\Diagram.drawio
+bổ sung một agent với vai trò business analysis để tạo business rules dạng file markdown(md)
+
+đọc 02_Requirement\ISP392_IS2005_G3_PharmaFlow_BusinessRules.md và 02_Requirement\Diagram.drawio
+sau đó tạo ra Requirements Traceability Matrix(RTM) kết quả lưu vào 02_Requirement
+
+phân tích 02_Requirement\ISP392_IS2005_G3_PharmaFlow_RTM.md thành 5 main flow sau đó lưu vào 02_Requirement
+
+đọc file 07_Document - References\PharmaFlow_ A Smart Inventory & Sales Management System for Private Pharmacies.docx và 02_Requirement\ISP392_IS2005_G3_PharmaFlow_UseCase_Specification.md thực hiện việc vẽ  entities relationship diagram (ERD) bằng plantUml ở mức độ conceptsual (entities, attribute không bao gồm kiểu dữ liệu) gam màu hồng có đổ bóng và data dictionaries ở dạng nghiệp vụ kết qủa lưu ra file markdown và puml ở folder 02-Requirement
+
+đọc  02-Requirement\UC-XOAI-SPEC-2026_Use_Case_Specification.md và  02-Requirement\SWP391-HOS-03.md gợi ý 6 workflow đảm bảo bao quát toàn bộ nghiệp vụ của project sủ dụng phương pháp modeling, thực hiện mô hình quá bằng IBM workflow chart(draw.io) activity diagram(plantUML) đánh mã số thứ tự mô tả các bước hoạt động lưu dưới dạng markdown màu sắc hình vẽ xanh lam, các mô hình quá ở mức dộ phân tích yêu cầu (hệ thống và các tác nhân khác)
